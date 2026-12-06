@@ -28,6 +28,13 @@ import sys.FileSystem;
 import sys.io.File;
 import sys.io.Process;
 #end
+#if android
+// light crash logger for Android: saves the error to <game folder>/crash/ so it can be sent without a PC
+import haxe.CallStack;
+import openfl.events.UncaughtErrorEvent;
+import sys.FileSystem;
+import sys.io.File;
+#end
 import openfl.system.System;
 import openfl.utils.AssetCache;
 import openfl.Assets;
@@ -58,6 +65,7 @@ class Main extends Sprite
 		#if windows
 		CppAPI.darkMode();
      	#end
+		AndroidStorage.init(); // creates the game folder and asks for storage access (Android only)
 		Lib.current.addChild(new Main());
 	}
 
@@ -147,7 +155,31 @@ class Main extends Sprite
 		#if CRASH_HANDLER
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);
 		#end
+
+		#if android
+		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onAndroidCrash);
+		#end
 	}
+
+	#if android
+	function onAndroidCrash(e:UncaughtErrorEvent):Void
+	{
+		var errMsg:String = "Uncaught Error: " + e.error + "\n\n";
+		for (item in CallStack.exceptionStack(true))
+			errMsg += "  " + item + "\n";
+
+		trace(errMsg);
+
+		try
+		{
+			var dateNow:String = Date.now().toString().replace(" ", "_").replace(":", "-");
+			if (!FileSystem.exists("./crash/"))
+				FileSystem.createDirectory("./crash/");
+			File.saveContent("./crash/PibbyApocalypse_" + dateNow + ".txt", errMsg + "\n");
+		}
+		catch (_:Dynamic) {}
+	}
+	#end
 
     @:noCompletion private override function __update(transformOnly:Bool, updateChildren:Bool):Void
         {

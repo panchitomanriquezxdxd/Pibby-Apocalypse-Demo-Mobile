@@ -36,6 +36,10 @@
 	<config:android target-sdk-version="34" minimum-sdk-version="21" install-location="auto" if="android" />
 	<android permission="android.permission.READ_EXTERNAL_STORAGE" if="android" />
 	<android permission="android.permission.WRITE_EXTERNAL_STORAGE" if="android" />
+	<!-- "All files access" (Android 11+). Makes the permission show up in Settings; it is asked once at startup -->
+	<android permission="android.permission.MANAGE_EXTERNAL_STORAGE" if="android" />
+	<!-- Java code that creates the game folder and asks for the storage permissions (see source/AndroidStorage.hx) -->
+	<java path="android_java" if="android" />
 
 	<!--Switch-specific-->
 	<window if="switch" orientation="landscape" fullscreen="true" width="0" height="0" resizable="true" />
