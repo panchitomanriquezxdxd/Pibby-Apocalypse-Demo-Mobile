@@ -494,7 +494,12 @@ class Paths
 		var file:String = modsSounds(path, key);
 		if(FileSystem.exists(file)) {
 			if(!currentTrackedSounds.exists(file)) {
+				#if android
+				// lime can't open a relative path on Android, go through sys.io.File (external storage or APK)
+				currentTrackedSounds.set(file, Sound.fromAudioBuffer(lime.media.AudioBuffer.fromBytes(File.getBytes(file))));
+				#else
 				currentTrackedSounds.set(file, Sound.fromFile(file));
+				#end
 			}
 			localTrackedAssets.push(key);
 			return currentTrackedSounds.get(file);
@@ -505,7 +510,8 @@ class Paths
 		gottenPath = gottenPath.substring(gottenPath.indexOf(':') + 1, gottenPath.length);
 		// trace(gottenPath);
 		if(!currentTrackedSounds.exists(gottenPath))
-		#if MODS_ALLOWED
+		// on Android the game sounds are embedded in the APK, so they must be loaded as assets and not as files
+		#if (MODS_ALLOWED && !android)
 			currentTrackedSounds.set(gottenPath, Sound.fromFile('./' + gottenPath));
 		#else
 		{

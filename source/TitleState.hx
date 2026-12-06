@@ -95,6 +95,11 @@ class TitleState extends MusicBeatState
 
 	override public function create():Void
 	{
+		#if android
+		// keep the Android back button for the game (Controls maps it to back / pause)
+		FlxG.android.preventDefaultKeys = [flixel.input.android.FlxAndroidKey.BACK];
+		#end
+
 		Paths.clearStoredMemory();
 		Paths.clearUnusedMemory();
 

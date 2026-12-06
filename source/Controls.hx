@@ -10,6 +10,13 @@ import flixel.input.actions.FlxActionSet;
 import flixel.input.gamepad.FlxGamepadButton;
 import flixel.input.gamepad.FlxGamepadInputID;
 import flixel.input.keyboard.FlxKey;
+import flixel.input.IFlxInput;
+import input.Gesture;
+import input.Swipe;
+import input.TapInput;
+#if android
+import flixel.input.android.FlxAndroidKey;
+#end
 
 #if (haxe >= "4.0.0")
 enum abstract Action(String) to String from String
@@ -103,6 +110,13 @@ enum Control
 	ACCEPT;
 	BACK;
 	PAUSE;
+}
+
+/** An `IFlxInput` that was bound to an action, kept so it can be unbound later. */
+typedef BoundInput =
+{
+	var action:FlxActionDigital;
+	var input:FlxActionInput;
 }
 
 enum KeyboardScheme
@@ -335,6 +349,7 @@ class Controls extends FlxActionSet
 			byName[action.name] = action;
 
 		setKeyboardScheme(scheme, false);
+		initMobileInput();
 	}
 	#else
 	public function new(name, scheme:KeyboardScheme = null)
@@ -376,8 +391,60 @@ class Controls extends FlxActionSet
 		if (scheme == null)
 			scheme = None;
 		setKeyboardScheme(scheme, false);
+		initMobileInput();
 	}
 	#end
+
+	/**
+	 * Touch gestures (swipes -> `ui_*`, short tap -> `accept`) and the Android back button.
+	 * Swipes and tap only exist on mobile targets.
+	 */
+	public var swipes:Array<Swipe> = [];
+	public var tapInput:TapInput;
+
+	function initMobileInput():Void
+	{
+		#if mobile
+		Gesture.init();
+		for (dir in ["left", "down", "up", "right"])
+		{
+			var swipe = new Swipe(dir);
+			swipes.push(swipe);
+			bindInput(Control.createByName("UI_" + dir.toUpperCase()), swipe);
+		}
+		tapInput = new TapInput();
+		bindInput(Control.ACCEPT, tapInput);
+		#end
+
+		#if android
+		// the Android back button goes back in menus and pauses in a song
+		_back.addAndroidKey(FlxAndroidKey.BACK, JUST_PRESSED);
+		_pause.addAndroidKey(FlxAndroidKey.BACK, JUST_PRESSED);
+		#end
+	}
+
+	/**
+	 * Binds any `IFlxInput` (a touch hitbox, a swipe...) to a control, the same way keys and gamepad buttons are bound.
+	 * For `ui_*` and `note_*` controls it binds the held, just pressed and just released actions.
+	 * @return what was bound, pass it to `unbindInput` to undo it
+	 */
+	public function bindInput(control:Control, input:IFlxInput):Array<BoundInput>
+	{
+		var result:Array<BoundInput> = [];
+		forEachBound(control, function(action:FlxActionDigital, state:FlxInputState)
+		{
+			var actionInput = new FlxActionInputDigitalIFlxInput(input, state);
+			action.add(actionInput);
+			result.push({action: action, input: actionInput});
+		});
+		return result;
+	}
+
+	public function unbindInput(bound:Array<BoundInput>):Void
+	{
+		for (b in bound)
+			b.action.remove(b.input, true);
+	}
 
 	override function update()
 	{

@@ -107,7 +107,12 @@ class FunkinLua {
             }
         }else{
             try{
+                #if android
+                // dofile can't see the external storage folder nor the APK, so the file is read with sys.io.File
+                var result:Dynamic = LuaL.dostring(lua, sys.io.File.getContent(script));
+                #else
                 var result:Dynamic = LuaL.dofile(lua, script);
+                #end
                 var resultStr:String = Lua.tostring(lua, result);
                 if(resultStr != null && result != 0) {
                     trace('Error on script! ' + resultStr);

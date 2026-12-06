@@ -135,12 +135,14 @@ class Main extends Sprite
 			addChild(buildDate);
 		}
 
+		#if !mobile
 		FlxG.mouse.visible = true;
 		sprite = new FlxSprite().loadGraphic(Paths.image('cursor/mouse (1)'));
 
 		FlxG.mouse.load(sprite.pixels);
 
 		addEventListener(Event.ENTER_FRAME, update);
+		#end
 		
 		#if CRASH_HANDLER
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);

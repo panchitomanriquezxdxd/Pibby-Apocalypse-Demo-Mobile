@@ -1,6 +1,7 @@
 package;
 
 import flixel.addons.text.FlxTypeText;
+import input.Hitbox;
 import Achievements;
 import Conductor.Rating;
 import DialogueBoxPsych;
@@ -313,6 +314,10 @@ class PlayState extends MusicBeatState
 	public var camGame:FlxCamera;
 	public var camVoid:FlxCamera;
 	public var camOther:FlxCamera;
+	#if mobile
+	/** Touch zones for the 4 arrows, only exists on mobile targets */
+	public var hitboxGroup:FlxTypedSpriteGroup<Hitbox>;
+	#end
 	public var camCard:FlxCamera;
 	public var cameraSpeed:Float = 1;
 	public var cameraBumpTween : FlxTween;
@@ -1108,6 +1113,21 @@ class PlayState extends MusicBeatState
 		warning.cameras = [camOther];
 		cinematicdown.cameras = [camOverlay];
 		cinematicup.cameras = [camOverlay];
+		#if mobile
+		hitboxGroup = new FlxTypedSpriteGroup<Hitbox>();
+		var hitboxOptions:Array<Dynamic> = [
+			[0xffc24b99, 'note_left' ],
+			[0xff00ffff, 'note_down' ],
+			[0xff12fa05, 'note_up'   ],
+			[0xfff9393f, 'note_right']
+		];
+		var hitboxWidth:Float = FlxG.width / hitboxOptions.length;
+		for (i in 0...hitboxOptions.length)
+			hitboxGroup.add(new Hitbox(hitboxWidth * i, 0, hitboxWidth, FlxG.height, hitboxOptions[i][0], hitboxOptions[i][1]));
+		hitboxGroup.cameras = [camOther];
+		add(hitboxGroup);
+		#end
+
 		strumLineNotes.cameras = [camHUD];
 		grpNoteSplashes.cameras = [camHUD];
 		notes.cameras = [camHUD];
@@ -1302,18 +1322,18 @@ class PlayState extends MusicBeatState
 		pibbyFNF = new Shaders.Pibbified();
 		ntscFNF = new Shaders.NtscShader();
 		mawFNF = new Shaders.MAWVHS();
-		crtFNF = new FlxRuntimeShader(RuntimeShaders.monitor, null, 120);
-		distortFNF = new FlxRuntimeShader(RuntimeShaders.distort, null, 120);
-        distortCAWMFNF = new FlxRuntimeShader(RuntimeShaders.distort, null, 120);
-        glowfnf = new FlxRuntimeShader(RuntimeShaders.glowy, null, 120);
-		distortDadFNF = new FlxRuntimeShader(RuntimeShaders.distort, null, 120);
+		crtFNF = new FlxRuntimeShader(RuntimeShaders.monitor, null);
+		distortFNF = new FlxRuntimeShader(RuntimeShaders.distort, null);
+        distortCAWMFNF = new FlxRuntimeShader(RuntimeShaders.distort, null);
+        glowfnf = new FlxRuntimeShader(RuntimeShaders.glowy, null);
+		distortDadFNF = new FlxRuntimeShader(RuntimeShaders.distort, null);
 		invertFNF = new Shaders.InvertShader();
-		chromFNF = new FlxRuntimeShader(RuntimeShaders.chromShader, null, 120);
+		chromFNF = new FlxRuntimeShader(RuntimeShaders.chromShader, null);
 		pincFNF = new Shaders.PincushionShader();
 		blurFNF = new Shaders.BlurShader();
-		blurFNFZoomEdition = new FlxRuntimeShader(RuntimeShaders.blurZoom, null, 120);
-		blurFNFZoomEditionHUD = new FlxRuntimeShader(RuntimeShaders.blurZoom, null, 120);
-		glitchFWFNF = new FlxRuntimeShader(RuntimeShaders.fwGlitch, null, 120);
+		blurFNFZoomEdition = new FlxRuntimeShader(RuntimeShaders.blurZoom, null);
+		blurFNFZoomEditionHUD = new FlxRuntimeShader(RuntimeShaders.blurZoom, null);
+		glitchFWFNF = new FlxRuntimeShader(RuntimeShaders.fwGlitch, null);
 		camVoid.setFilters([new ShaderFilter(pincFNF)]);
 
         distortDadFNF.setFloat("negativity", 0.0);
@@ -2693,7 +2713,7 @@ class PlayState extends MusicBeatState
 
 	public var paused:Bool = false;
 	public var canReset:Bool = true;
-	var startedCountdown:Bool = false;
+	public var startedCountdown:Bool = false;
 	var canPause:Bool = true;
 	var limoSpeed:Float = 0;
 	var shaderStuff:Float = 0;
