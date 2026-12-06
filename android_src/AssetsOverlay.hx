@@ -15,6 +15,7 @@ using StringTools;
  *
  * Files on the external storage always have priority over the embedded ones, so a mod can still override anything.
  */
+@:access(lime.utils.Assets)
 class AssetsOverlay
 {
 	static var built:Bool = false;

@@ -377,8 +377,8 @@ class PlayState extends MusicBeatState
 	var storyDifficultyText:String = "";
 	var detailsText:String = "";
 	var detailsPausedText:String = "";
-	private var largeKey: String = "";
 	#end
+	private var largeKey: String = ""; // also used on mobile, so it can't be inside `#if desktop`
 
 	var touhouBG:FlxSprite;
 	var cnlogo:BGSprite;

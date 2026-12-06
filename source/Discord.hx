@@ -1,7 +1,9 @@
 package;
 
 import Sys.sleep;
+#if desktop
 import discord_rpc.DiscordRpc;
+#end
 
 #if LUA_ALLOWED
 import llua.Lua;
@@ -10,6 +12,21 @@ import llua.State;
 
 using StringTools;
 
+#if !desktop
+/** discord_rpc only exists on desktop; on Android & co. every call is a no-op so shared code keeps compiling. */
+class DiscordClient
+{
+	public static var isInitialized:Bool = false;
+	public function new() {}
+	public static function shutdown() {}
+	public static function initialize() {}
+	public static function changePresence(details:String, state:Null<String>, ?smallImageKey:String, ?hasStartTimestamp:Bool, ?endTimestamp:Float, ?largeImageKey:String) {}
+
+	#if LUA_ALLOWED
+	public static function addLuaCallbacks(lua:State) {}
+	#end
+}
+#else
 class DiscordClient
 {
 	public static var isInitialized:Bool = false;
@@ -100,3 +117,4 @@ class DiscordClient
 	}
 	#end
 }
+#end
