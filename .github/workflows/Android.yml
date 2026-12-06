@@ -41,6 +41,19 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /usr/local/share/boost
           df -h /
 
+      # sdkmanager (cmdline-tools) requires JDK 17+, so JDK 17 is only used to install the SDK
+      - name: Setup JDK 17 (for sdkmanager)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+
+      # The Lime/Gradle build for Android is done with JDK 11 (set last so JAVA_HOME points to it)
       - name: Setup JDK 11
         uses: actions/setup-java@v4
         with:
@@ -51,11 +64,6 @@ jobs:
         uses: krdlab/setup-haxe@v1
         with:
           haxe-version: 4.2.5
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
       - name: Install Android NDK r15c
         run: |
@@ -94,3 +102,50 @@ jobs:
         id: apk
         run: |
           APK=$(find export/release/android -name "*.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::The build finished but no APK was produced"
+            find export -maxdepth 6 | head -n 100
+            exit 1
+          fi
+          echo "Found: $APK"
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+
+      - name: Sign the APK (only if unsigned)
+        id: sign
+        run: |
+          APK="${{ steps.apk.outputs.path }}"
+          OUT="Pibby-Apocalypse-${{ matrix.name }}.apk"
+          case "$APK" in
+            *unsigned*)
+              echo "APK is unsigned, signing with a throwaway debug key"
+              keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+                -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+              "$ANDROID_HOME/build-tools/34.0.0/zipalign" -f 4 "$APK" aligned.apk
+              "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign --ks debug.keystore \
+                --ks-pass pass:android --key-pass pass:android --out "$OUT" aligned.apk
+              ;;
+            *)
+              cp "$APK" "$OUT"
+              ;;
+          esac
+          echo "path=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Check ABIs inside the APK
+        run: |
+          APK="${{ steps.sign.outputs.path }}"
+          ls -lh "$APK"
+          for abi in ${{ matrix.expect }}; do
+            if unzip -l "$APK" | grep -q "lib/$abi/"; then
+              echo "OK: $abi"
+            else
+              echo "::error::Missing ABI $abi in $APK"
+              exit 1
+            fi
+          done
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pibby-Apocalypse-${{ matrix.name }}
+          path: ${{ steps.sign.outputs.path }}
+          if-no-files-found: error
