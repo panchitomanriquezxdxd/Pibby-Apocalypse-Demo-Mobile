@@ -88,8 +88,11 @@ class TitleState extends MusicBeatState
 
     // unlocks debug
     // stolen from full restored lol
+	// on mobile (like the Konami code of FunkinCrew's TitleState) it is 8 swipes and then a tap: there is no B, A or ENTER on a touch screen
 	var keyCombo:Array<FlxKey> = [
-		FlxKey.UP, FlxKey.UP, FlxKey.DOWN, FlxKey.DOWN, FlxKey.LEFT, FlxKey.RIGHT, FlxKey.LEFT, FlxKey.RIGHT, FlxKey.B, FlxKey.A, FlxKey.ENTER
+		FlxKey.UP, FlxKey.UP, FlxKey.DOWN, FlxKey.DOWN, FlxKey.LEFT, FlxKey.RIGHT, FlxKey.LEFT, FlxKey.RIGHT,
+		#if !mobile FlxKey.B, FlxKey.A, #end
+		FlxKey.ENTER
 	];
 	var keyIdx = 0;
 
@@ -408,31 +411,40 @@ class TitleState extends MusicBeatState
 		// CHEAT CODE FOR DEBUG MODE
 		if (keyIdx <= keyCombo.length - 1)
 		{
-			if (FlxG.keys.firstJustPressed() == keyCombo[keyIdx])
+			var comboKey:FlxKey = FlxG.keys.firstJustPressed();
+
+			#if mobile
+			// a swipe counts as its arrow key and a tap as ENTER (one swipe = one press, see input.Gesture)
+			switch (input.Gesture.swipeDir)
+			{
+				case "up": comboKey = FlxKey.UP;
+				case "down": comboKey = FlxKey.DOWN;
+				case "left": comboKey = FlxKey.LEFT;
+				case "right": comboKey = FlxKey.RIGHT;
+				default: if (input.Gesture.tapped) comboKey = FlxKey.ENTER;
+			}
+			#end
+
+			if (comboKey == keyCombo[keyIdx])
 			{
 				keyIdx++;
+				input.HapticFeedback.vibrate(25);
 				if (keyIdx >= keyCombo.length)
 				{
 					Main.debug = true;
 					FlxG.sound.play(Paths.sound("glitchhit"));
+					input.HapticFeedback.vibrate(300);
 				}
 			}
-			else if (FlxG.keys.firstJustPressed() != FlxKey.NONE)
+			else if (comboKey != FlxKey.NONE)
 				keyIdx = 0;
 		}
 
 
 		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT;
 
-		#if mobile
-		for (touch in FlxG.touches.list)
-		{
-			if (touch.justPressed)
-			{
-				pressedEnter = true;
-			}
-		}
-		#end
+		// on mobile a TAP (finger lifted without swiping) is ACCEPT, so controls.ACCEPT above already covers it.
+		// It used to be "touch.justPressed", which left this screen as soon as a swipe started
 
 		var gamepad:FlxGamepad = FlxG.gamepads.lastActive;
 

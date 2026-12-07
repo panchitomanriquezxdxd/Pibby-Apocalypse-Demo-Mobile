@@ -52,6 +52,7 @@ Los mods van en `.../mods/`. Los archivos de esa carpeta tienen prioridad sobre 
 
 - **Canción:** 4 zonas táctiles de pantalla completa (izquierda, abajo, arriba, derecha), con multitoque.
 - **Menús:** un swipe = una pulsación de flecha (como en el FNF oficial: un toque solo dispara un swipe, aunque arrastres lejos), toque corto = aceptar.
+- **Modo dev (pantalla de título):** 8 swipes `↑ ↑ ↓ ↓ ← → ← →` y un toque (el Konami de PC sin B ni A, como en FunkinCrew). Vibra en cada paso correcto y suena el glitch al activarse.
 - **Easter egg de Freeplay (No Hero Remix):** 8 swipes hacia arriba en la pantalla de Freeplay, en menos de 4.5 s (3 s en PC). El teléfono vibra cada vez más fuerte con cada swipe.
 - **Botón atrás de Android:** volver / pausar.
 
