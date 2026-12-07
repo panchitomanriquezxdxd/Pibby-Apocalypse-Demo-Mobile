@@ -36,8 +36,8 @@
 	<config:android target-sdk-version="34" minimum-sdk-version="21" install-location="auto" if="android" />
 	<android permission="android.permission.READ_EXTERNAL_STORAGE" if="android" />
 	<android permission="android.permission.WRITE_EXTERNAL_STORAGE" if="android" />
-	<!-- "All files access" (Android 11+). Makes the permission show up in Settings; it is asked once at startup -->
-	<android permission="android.permission.MANAGE_EXTERNAL_STORAGE" if="android" />
+	<!-- No "All files access" (MANAGE_EXTERNAL_STORAGE) on purpose: Android 11+ kills the app every time the player grants it,
+	     and Android/media/<package> does not need it. READ/WRITE above are only used on Android 6-10 -->
 	<!-- Java code that creates the game folder and asks for the storage permissions (see source/AndroidStorage.hx) -->
 	<java path="android_java" if="android" />
 

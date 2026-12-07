@@ -3,13 +3,9 @@ package com.pibby.storage;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
-import android.provider.Settings;
 import android.util.Log;
 
 import java.io.File;
@@ -20,15 +16,14 @@ import org.libsdl.app.SDL;
  * Called from Haxe (see AndroidStorage.hx) as soon as the game starts.
  *
  * 1. Creates the game folder (Android/media/<package>) so the game can read and write its files there.
- * 2. Asks for storage access:
- *    - Android 11+  : "All files access" settings screen (asked only once, the player can change it later in Settings).
+ * 2. Asks for storage access only where it is needed:
+ *    - Android 11+  : nothing. The game folder is Android/media/<package>, which the app can use without any permission.
+ *                     ("All files access" is NOT requested: Android kills the app process every time it is granted.)
  *    - Android 6-10 : the normal storage permission dialog.
  */
 public class StoragePermissions
 {
 	private static final String TAG = "StoragePermissions";
-	private static final String PREFS = "storage_permissions";
-	private static final String KEY_ASKED_ALL_FILES = "asked_all_files";
 
 	public static void request()
 	{
@@ -92,9 +87,11 @@ public class StoragePermissions
 				{
 					if (Build.VERSION.SDK_INT >= 30)
 					{
-						askForAllFilesAccess(activity);
+						// nothing to ask: see the class comment
+						return;
 					}
-					else if (Build.VERSION.SDK_INT >= 23)
+
+					if (Build.VERSION.SDK_INT >= 23)
 					{
 						if (activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
 							|| activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED)
@@ -112,28 +109,5 @@ public class StoragePermissions
 				}
 			}
 		});
-	}
-
-	private static void askForAllFilesAccess(Activity activity)
-	{
-		if (Environment.isExternalStorageManager())
-			return;
-
-		SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-		if (prefs.getBoolean(KEY_ASKED_ALL_FILES, false))
-			return; // only ask once so the settings screen doesn't open on every launch
-
-		prefs.edit().putBoolean(KEY_ASKED_ALL_FILES, true).apply();
-
-		try
-		{
-			Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + activity.getPackageName()));
-			activity.startActivity(intent);
-		}
-		catch (Throwable t)
-		{
-			// some devices don't have the per-app screen: open the general list instead
-			activity.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
-		}
 	}
 }

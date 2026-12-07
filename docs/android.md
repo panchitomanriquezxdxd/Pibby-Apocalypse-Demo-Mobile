@@ -39,7 +39,7 @@ lime test android       # compila, instala y abre en un dispositivo conectado
 
 ## Dónde van los mods
 
-El juego lee y escribe en una carpeta propia de la app, que no necesita permisos especiales en Android 11+:
+El juego lee y escribe en una carpeta propia de la app. En Android 11+ no pide ningún permiso (no se usa "Acceso a todos los archivos": Android cierra la app cada vez que se concede). En Android 6-10 pide el permiso de almacenamiento normal:
 
 ```
 /storage/emulated/0/Android/media/<package>/
