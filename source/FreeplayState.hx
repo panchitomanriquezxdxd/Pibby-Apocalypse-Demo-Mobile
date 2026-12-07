@@ -507,8 +507,10 @@ class FreeplayState extends MusicBeatState
 		}
 		super.update(elapsed);
 
+        // on mobile "UP" is a swipe up (input.Gesture / Controls), one swipe = one press, like the Konami code in FunkinCrew's TitleState
         if (controls.UI_UP_P) {
             pressed += 1;
+            input.HapticFeedback.vibrate(15 + Std.int(pressed) * 12); // the vibration grows with the glitch
             var funnyNum:Int = 20;
             noHeroIntro.alpha += pressed/40;
             FlxG.camera.y += funnyNum;
@@ -532,7 +534,8 @@ class FreeplayState extends MusicBeatState
             FlxG.sound.music.volume -= pressed/10;
             FlxG.sound.play(Paths.sound('glitchhit', 'shared'),10*pressed);
             if (!isResetTimerRunning) {
-                resetSecretTimer = new FlxTimer().start(3, function(tmr:FlxTimer) {
+                // a swipe takes longer than a key press, so on mobile there is more time to finish the 8
+                resetSecretTimer = new FlxTimer().start(#if mobile 4.5 #else 3 #end, function(tmr:FlxTimer) {
                     pressed = 0;
                     FlxTween.tween(noHeroIntro, {alpha: 0.001}, 0.25, {ease: FlxEase.quadInOut});
                     if (ClientPrefs.shaders) FlxG.camera.setFilters([new ShaderFilter(pibbyFNF)]);
@@ -553,6 +556,7 @@ class FreeplayState extends MusicBeatState
             }
             isResetTimerRunning = true;
             if (pressed == 8) {
+                input.HapticFeedback.vibrate(400);
                 persistentUpdate = false;
                 var songLowercase:String = Paths.formatToSongPath("No-Hero-Remix");
                 var poop:String = Highscore.formatSong(songLowercase, curDifficulty);

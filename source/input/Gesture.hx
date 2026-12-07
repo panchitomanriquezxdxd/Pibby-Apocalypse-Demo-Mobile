@@ -14,7 +14,8 @@ class Gesture
 	/** Max distance (in game pixels) a finger can travel for the press to still count as a tap. */
 	public static var tapDeadZone:Float = 24;
 
-	/** Distance (in game pixels) the finger must travel to fire one swipe event. Dragging further fires more events. */
+	/** Distance (in game pixels) the finger must travel to fire a swipe. A touch fires at most ONE swipe, however far it drags
+	 * (same as FunkinCrew's SwipeUtil): secret sequences like the Freeplay one count swipes, so a long drag must not count as many. */
 	public static var swipeStep:Float = 60;
 
 	/** `"left"`, `"down"`, `"up"`, `"right"` when a swipe event was fired this frame, otherwise `""`. */
@@ -29,6 +30,7 @@ class Gesture
 	static var inited:Bool = false;
 	static var tracking:Bool = false;
 	static var moved:Bool = false;
+	static var swiped:Bool = false;
 	static var startX:Float = 0;
 	static var startY:Float = 0;
 
@@ -115,6 +117,7 @@ class Gesture
 		{
 			tracking = true;
 			moved = false;
+			swiped = false;
 			startX = x;
 			startY = y;
 		}
@@ -124,7 +127,7 @@ class Gesture
 			var dx:Float = x - startX;
 			var dy:Float = y - startY;
 
-			if (Math.abs(dx) >= swipeStep || Math.abs(dy) >= swipeStep)
+			if (!swiped && (Math.abs(dx) >= swipeStep || Math.abs(dy) >= swipeStep))
 			{
 				// the axis with more travel wins
 				if (Math.abs(dx) > Math.abs(dy))
@@ -133,9 +136,7 @@ class Gesture
 					swipeDir = dy > 0 ? "down" : "up";
 
 				moved = true;
-				// restart from here, so dragging further fires the next event
-				startX = x;
-				startY = y;
+				swiped = true; // nothing else fires until the finger is lifted
 			}
 			else if (Math.abs(dx) > tapDeadZone || Math.abs(dy) > tapDeadZone)
 				moved = true;

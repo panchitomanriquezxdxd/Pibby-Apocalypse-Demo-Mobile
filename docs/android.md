@@ -51,7 +51,8 @@ Los mods van en `.../mods/`. Los archivos de esa carpeta tienen prioridad sobre 
 ## Controles
 
 - **Canción:** 4 zonas táctiles de pantalla completa (izquierda, abajo, arriba, derecha), con multitoque.
-- **Menús:** arrastrar el dedo = flechas (cada ~60 px una pulsación), toque corto = aceptar.
+- **Menús:** un swipe = una pulsación de flecha (como en el FNF oficial: un toque solo dispara un swipe, aunque arrastres lejos), toque corto = aceptar.
+- **Easter egg de Freeplay (No Hero Remix):** 8 swipes hacia arriba en la pantalla de Freeplay, en menos de 4.5 s (3 s en PC). El teléfono vibra cada vez más fuerte con cada swipe.
 - **Botón atrás de Android:** volver / pausar.
 
 Mientras suena una canción los gestos de menú se desactivan, para que los dedos sobre las zonas no naveguen nada.
