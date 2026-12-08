@@ -106,6 +106,10 @@ class DialogueEditorState extends MusicBeatState
 		add(daText);
 		changeText();
 		super.create();
+
+		#if mobile
+		addVirtualKeys(["A", "W", "D", "S"], ["O", "P", "SPACE", "ENTER", "ESC:ESCAPE"]);
+		#end
 	}
 
 	var UI_box:FlxUITabMenu;
@@ -166,7 +170,7 @@ class DialogueEditorState extends MusicBeatState
 		tab_group.add(speedStepper);
 		tab_group.add(soundInputText);
 		tab_group.add(lineInputText);
-		tab_group.add(loadButton);
+		#if !mobile tab_group.add(loadButton); #end
 		tab_group.add(saveButton);
 		UI_box.addGroup(tab_group);
 	}
@@ -525,7 +529,7 @@ class DialogueEditorState extends MusicBeatState
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data, "dialogue.json");
+			SaveFile.save(_file, data, "dialogue.json");
 		}
 	}
 

@@ -116,6 +116,10 @@ class WeekEditorState extends MusicBeatState
 		FlxG.mouse.visible = true;
 
 		super.create();
+
+		#if mobile
+		addVirtualKeys([], ["ESC:ESCAPE", "ENTER"]);
+		#end
 	}
 
 	var UI_box:FlxUITabMenu;
@@ -141,7 +145,7 @@ class WeekEditorState extends MusicBeatState
 		});
 		loadWeekButton.screenCenter(X);
 		loadWeekButton.x -= 120;
-		add(loadWeekButton);
+		#if !mobile add(loadWeekButton); #end
 		
 		var freeplayButton:FlxButton = new FlxButton(0, 650, "Freeplay", function() {
 			MusicBeatState.switchState(new WeekEditorFreeplayState(weekFile));
@@ -541,7 +545,7 @@ class WeekEditorState extends MusicBeatState
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data, weekFileName + ".json");
+			SaveFile.save(_file, data, weekFileName + ".json");
 		}
 	}
 	
@@ -627,6 +631,10 @@ class WeekEditorFreeplayState extends MusicBeatState
 		addEditorBox();
 		changeSelection();
 		super.create();
+
+		#if mobile
+		addVirtualKeys([], ["ESC:ESCAPE", "ENTER"]);
+		#end
 	}
 	
 	var UI_box:FlxUITabMenu;
@@ -656,7 +664,7 @@ class WeekEditorFreeplayState extends MusicBeatState
 		});
 		loadWeekButton.screenCenter(X);
 		loadWeekButton.x -= 120;
-		add(loadWeekButton);
+		#if !mobile add(loadWeekButton); #end
 		
 		var storyModeButton:FlxButton = new FlxButton(0, 685, "Story Mode", function() {
 			MusicBeatState.switchState(new WeekEditorState(weekFile));

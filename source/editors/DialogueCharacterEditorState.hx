@@ -163,6 +163,10 @@ class DialogueCharacterEditorState extends MusicBeatState
 		updateCharTypeBox();
 		
 		super.create();
+
+		#if mobile
+		addVirtualKeys(["Q", "I", "E", "J", "K", "L", "H", "R"], ["W", "UP", "S", "LEFT", "DOWN", "RIGHT", "SPACE", "*SHIFT", "ESC:ESCAPE", "A", "D", "ENTER"]);
+		#end
 	}
 
 	var UI_typebox:FlxUITabMenu;
@@ -397,7 +401,7 @@ class DialogueCharacterEditorState extends MusicBeatState
 			saveCharacter();
 		});
 		tab_group.add(reloadImageButton);
-		tab_group.add(loadButton);
+		#if !mobile tab_group.add(loadButton); #end
 		tab_group.add(saveButton);
 		UI_mainbox.addGroup(tab_group);
 	}
@@ -771,7 +775,7 @@ class DialogueCharacterEditorState extends MusicBeatState
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data, characterName + ".json");
+			SaveFile.save(_file, data, characterName + ".json");
 		}
 	}
 

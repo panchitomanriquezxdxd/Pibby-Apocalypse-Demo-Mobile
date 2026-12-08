@@ -32,6 +32,24 @@ class MusicBeatState extends FlxUIState
 	inline function get_controls():Controls
 		return PlayerSettings.player1.controls;
 
+	#if mobile
+	/** On-screen keys, see `input.VirtualKeys`. Only the editors use them. */
+	public var virtualKeys:input.VirtualKeys;
+
+	/**
+	 * Adds on-screen keys to this state (bottom left and bottom right). They send real key presses,
+	 * so the state does not need any other change to be usable with the fingers.
+	 * Key specs: `"W"`, `"ESC:ESCAPE"` (label:key) or `"*SHIFT"` (a modifier you tap to hold and tap again to release).
+	 */
+	public function addVirtualKeys(?left:Array<String>, ?right:Array<String>):Void
+	{
+		if (virtualKeys != null)
+			return;
+		virtualKeys = input.VirtualKeys.create(left, right);
+		add(virtualKeys);
+	}
+	#end
+
 	override function create() {
 		camBeat = FlxG.camera;
 		var skip:Bool = FlxTransitionableState.skipNextTransOut;

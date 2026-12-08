@@ -879,6 +879,12 @@ class FlxInputText extends FlxText
 
 	private function set_hasFocus(newFocus:Bool):Bool
 	{
+		#if mobile
+		// shows / hides the on-screen keyboard (the typed letters arrive as normal key events)
+		if (newFocus != hasFocus && FlxG.stage != null && FlxG.stage.window != null)
+			FlxG.stage.window.textInputEnabled = newFocus;
+		#end
+
 		if (newFocus)
 		{
 			if (hasFocus != newFocus)

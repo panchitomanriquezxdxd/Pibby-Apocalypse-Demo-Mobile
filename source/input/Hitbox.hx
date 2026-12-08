@@ -1,7 +1,9 @@
 package input;
 
 import Controls;
+import flixel.FlxG;
 import flixel.FlxSprite;
+import flixel.group.FlxSpriteGroup;
 import flixel.ui.FlxButton;
 import flixel.util.FlxColor;
 
@@ -13,6 +15,22 @@ import flixel.util.FlxColor;
  */
 class Hitbox extends FlxTypedButton<FlxSprite>
 {
+	/** The 4 full-height zones used while playing (left, down, up, right). */
+	public static function createNoteGroup():FlxTypedSpriteGroup<Hitbox>
+	{
+		var group = new FlxTypedSpriteGroup<Hitbox>();
+		var zones:Array<Dynamic> = [
+			[0xffc24b99, 'note_left'],
+			[0xff00ffff, 'note_down'],
+			[0xff12fa05, 'note_up'],
+			[0xfff9393f, 'note_right']
+		];
+		var width:Float = FlxG.width / zones.length;
+		for (i in 0...zones.length)
+			group.add(new Hitbox(width * i, 0, width, FlxG.height, zones[i][0], zones[i][1]));
+		return group;
+	}
+
 	public var alphaPressed:Float = 0.4;
 	public var alphaReleased:Float = 0.2;
 

@@ -416,6 +416,10 @@ class ChartingState extends MusicBeatState
 
 		updateGrid();
 		super.create();
+
+		#if mobile
+		addVirtualKeys(["Q", "W", "E", "A", "S", "D", "Z", "X", "R"], ["SPACE", "ENTER", "ESC:ESCAPE", "*SHIFT", "*CTRL", "*ALT", "TAB", "[:LBRACKET", "]:RBRACKET"]);
+		#end
 	}
 
 	var check_mute_inst:FlxUICheckBox = null;
@@ -3005,7 +3009,7 @@ class ChartingState extends MusicBeatState
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data.trim(), Paths.formatToSongPath(_song.song) + ".json");
+			SaveFile.save(_file, data.trim(), Paths.formatToSongPath(_song.song) + ".json");
 		}
 	}
 
@@ -3032,7 +3036,7 @@ class ChartingState extends MusicBeatState
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data.trim(), "events.json");
+			SaveFile.save(_file, data.trim(), "events.json");
 		}
 	}
 

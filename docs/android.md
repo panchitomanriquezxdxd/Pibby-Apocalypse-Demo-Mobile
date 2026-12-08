@@ -59,6 +59,22 @@ Los mods van en `.../mods/`. Los archivos de esa carpeta tienen prioridad sobre 
 Mientras suena una canción los gestos de menú se desactivan, para que los dedos sobre las zonas no naveguen nada.
 Las zonas se pueden hacer menos visibles con `alphaReleased` en `source/input/Hitbox.hx`.
 
+## Editores en móvil
+
+Con el modo dev activado (ver arriba) aparece un botón **EDITORS** arriba a la izquierda del menú principal (en PC es la tecla 7).
+
+- **Teclas en pantalla** (`source/input/VirtualKeys.hx`): cada editor muestra botones con las teclas que usa (W/A/S/D, Q/E, flechas, espacio, enter, esc...). Mantén pulsado para mantener la tecla. Los marcados como modificadores (`SHIFT`, `CTRL`, `ALT`) se activan con un toque y se sueltan con otro. El botón `HIDE`/`KEYS` del centro las esconde si tapan algo. El botón atrás de Android hace de `ESC`.
+  Los botones envían eventos de teclado reales, así que los editores no se reescribieron: cada uno solo declara qué botones quiere (`addVirtualKeys([...], [...])` al final de su `create`). En el repo de referencia (matthewfro18/FNF-PsychEngine-Mobile) la idea es la misma pero editando cada comprobación de tecla; aquí se hizo por eventos para no tocar miles de líneas.
+- **Campos de texto:** al tocar uno se abre el teclado de Android (`textInputEnabled`).
+- **Guardar:** no hay diálogo de "guardar como" en móvil, así que los editores guardan en `Android/media/<package>/saves/<nombre>.json` y muestran la ruta arriba (`source/SaveFile.hx`). Copia el archivo a tu mod desde un gestor de archivos.
+- **Cargar:** los botones "Load ..." de los editores de semana, diálogo y personajes de menú/diálogo están ocultos en móvil, porque abrían el diálogo de archivos de PC. Los personajes y charts de los mods se siguen cargando por nombre.
+- **Vista previa del chart editor** (`EditorPlayState`): usa las 4 zonas táctiles de la canción y un botón `ESC`.
+
+Sin probar en un teléfono. Lo que más puede fallar:
+- Que tocar los campos del editor no llegue como clic (los editores usan el ratón; Android convierte el toque en clic, pero no pude comprobarlo).
+- Que el teclado de Android escriba letras raras (el campo recibe las teclas como eventos de teclado normales).
+- Que un botón virtual también haga clic en el editor que tiene debajo; si pasa, usa `HIDE` o mueve esa zona.
+
 ## Qué cambió
 
 | Archivo | Cambio |
@@ -80,5 +96,5 @@ Las zonas se pueden hacer menos visibles con `alphaReleased` en `source/input/Hi
 - **Videos:** `VIDEOS_ALLOWED` sigue siendo solo `web`/`windows`, así que en Android las cutscenes en video se saltan.
 - **Tamaño:** `assets/` pesa ~780 MB y va dentro del APK. Funciona por instalación directa, pero puede dar problemas de memoria/instalación en dispositivos justos.
 - **Shaders:** los de `RuntimeShaders.hx` usan sintaxis compatible con GLSL 1.00, pero los shaders de mods escritos para `#version 120` pueden necesitar ajustes.
-- **Editores** (chart, personajes...) y la pantalla de remapeo de teclas no están adaptados al tacto.
+- La pantalla de remapeo de teclas no está adaptada al tacto.
 - **Cheats/`CheatingState`:** usa `Sys.exit`; en Android cierra la app.

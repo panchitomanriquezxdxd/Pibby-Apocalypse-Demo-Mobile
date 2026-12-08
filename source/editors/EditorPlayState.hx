@@ -60,6 +60,9 @@ class EditorPlayState extends MusicBeatState
 	
 	// Less laggy controls
 	private var keysArray:Array<Dynamic>;
+	#if mobile
+	var hitboxGroup:flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup<input.Hitbox>;
+	#end
 
 	public static var instance:EditorPlayState;
 
@@ -165,6 +168,11 @@ class EditorPlayState extends MusicBeatState
 			FlxG.stage.addEventListener(KeyboardEvent.KEY_DOWN, onKeyPress);
 			FlxG.stage.addEventListener(KeyboardEvent.KEY_UP, onKeyRelease);
 		}
+		#if mobile
+		hitboxGroup = input.Hitbox.createNoteGroup();
+		add(hitboxGroup);
+		addVirtualKeys([], ["ESC:ESCAPE"]);
+		#end
 		super.create();
 	}
 

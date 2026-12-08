@@ -202,6 +202,10 @@ class CharacterEditorState extends MusicBeatState
 		reloadCharacterOptions();
 
 		super.create();
+
+		#if mobile
+		addVirtualKeys(["Q", "I", "E", "J", "K", "L", "R", "T"], ["W", "UP", "S", "LEFT", "DOWN", "RIGHT", "SPACE", "*SHIFT", "ESC:ESCAPE"]);
+		#end
 	}
 
 	var onPixelBG:Bool = false;
@@ -1235,7 +1239,7 @@ class CharacterEditorState extends MusicBeatState
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data, daAnim + "Offsets.txt");
+			SaveFile.save(_file, data, daAnim + "Offsets.txt");
 		}
 	}*/
 
@@ -1295,7 +1299,7 @@ class CharacterEditorState extends MusicBeatState
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data, daAnim + ".json");
+			SaveFile.save(_file, data, daAnim + ".json");
 		}
 	}
 

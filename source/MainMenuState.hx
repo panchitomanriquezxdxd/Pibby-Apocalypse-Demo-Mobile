@@ -243,6 +243,9 @@ class MainMenuState extends MusicBeatState
 	}
 
 	var selectedSomethin:Bool = false;
+	#if mobile
+	var editorsButton:flixel.text.FlxText;
+	#end
 
 	override function update(elapsed:Float)
 	{
@@ -274,6 +277,23 @@ class MainMenuState extends MusicBeatState
 			    if (FlxG.keys.anyJustPressed([SEVEN])) {
 				MusicBeatState.switchState(new MasterEditorMenu());
 			    }
+
+			    #if mobile
+			    // no 7 key on a phone: while dev mode is on there is an EDITORS button in the top left corner
+			    if (editorsButton == null) {
+				editorsButton = new flixel.text.FlxText(14, 12, 0, "EDITORS", 28);
+				editorsButton.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, LEFT, flixel.text.FlxText.FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+				editorsButton.scrollFactor.set();
+				editorsButton.cameras = [camAchievement];
+				add(editorsButton);
+			    }
+			    for (touch in FlxG.touches.list) {
+				if (touch.justPressed && touch.overlaps(editorsButton, camAchievement)) {
+				    selectedSomethin = true; // the tap that follows must not also select a menu item
+				    MusicBeatState.switchState(new MasterEditorMenu());
+				}
+			    }
+			    #end
 			}
 	
 

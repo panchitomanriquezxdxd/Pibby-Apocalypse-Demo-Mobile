@@ -82,6 +82,10 @@ class MenuCharacterEditorState extends MusicBeatState
 		updateCharTypeBox();
 
 		super.create();
+
+		#if mobile
+		addVirtualKeys(["LEFT", "UP", "DOWN", "RIGHT"], ["SPACE", "*SHIFT", "ENTER", "ESC:ESCAPE"]);
+		#end
 	}
 
 	var UI_typebox:FlxUITabMenu;
@@ -115,7 +119,7 @@ class MenuCharacterEditorState extends MusicBeatState
 		});
 		loadButton.screenCenter(X);
 		loadButton.x -= 60;
-		add(loadButton);
+		#if !mobile add(loadButton); #end
 	
 		var saveButton:FlxButton = new FlxButton(0, 480, "Save Character", function() {
 			saveCharacter();
@@ -411,7 +415,7 @@ class MenuCharacterEditorState extends MusicBeatState
 			_file.addEventListener(Event.COMPLETE, onSaveComplete);
 			_file.addEventListener(Event.CANCEL, onSaveCancel);
 			_file.addEventListener(IOErrorEvent.IO_ERROR, onSaveError);
-			_file.save(data, characterName + ".json");
+			SaveFile.save(_file, data, characterName + ".json");
 		}
 	}
 
