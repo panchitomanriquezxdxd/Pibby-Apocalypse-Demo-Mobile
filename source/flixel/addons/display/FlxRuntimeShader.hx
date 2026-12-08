@@ -291,7 +291,12 @@ class FlxRuntimeShader extends FlxShader
 			var gl = __context.gl;
 
 			var precisionHeaders = buildPrecisionHeaders();
+			#if mobile
+			// GLES: no #version line, like the other mobile Psych builds (a desktop version number is a compile error there)
+			var versionHeader = '';
+			#else
 			var versionHeader = '#version ${_glslVersion}\n';
+			#end
 
 			var vertex = StringTools.replace(glVertexSource, PRAGMA_PRECISION, precisionHeaders);
 			vertex = StringTools.replace(vertex, PRAGMA_VERSION, versionHeader);
