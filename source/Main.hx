@@ -96,7 +96,9 @@ class Main extends Sprite
 			removeEventListener(Event.ADDED_TO_STAGE, init);
 		}
 
+		AndroidStorage.log('Main.init');
 		setupGame();
+		AndroidStorage.log('setupGame done');
 	}
 
 	private function setupGame():Void
@@ -117,12 +119,16 @@ class Main extends Sprite
 		}
 		#end
 	
+		AndroidStorage.log('setupGame: loadDefaultKeys');
 		ClientPrefs.loadDefaultKeys();
 		ClientPrefs.getGameplaySetting('botplay', false);
+		AndroidStorage.log('setupGame: creating FlxGame ' + gameWidth + 'x' + gameHeight);
 		addChild(new FlxGame(gameWidth, gameHeight, initialState, framerate, framerate, skipSplash, startFullscreen));
 
+		AndroidStorage.log('setupGame: FlxGame created');
 		ScriptManager.init();
 		InputFormatter.loadKeys();
+		AndroidStorage.log('setupGame: scripts+keys loaded');
 
 		#if !mobile
 		addChild(new FPSCounter(10, 3, 0xFFFFFF));

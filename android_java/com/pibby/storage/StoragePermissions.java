@@ -50,6 +50,18 @@ public class StoragePermissions
 		}
 	}
 
+	/** Same as breadcrumb(), called from Haxe (AndroidStorage.log). */
+	public static void log(String line)
+	{
+		try
+		{
+			Context context = SDL.getContext();
+			if (context != null)
+				breadcrumb(context, line);
+		}
+		catch (Throwable t) {}
+	}
+
 	/** Writes a line to Android/media/<package>/crash/startup.log (used to find out why the game closes at launch). */
 	public static void breadcrumb(Context context, String line)
 	{

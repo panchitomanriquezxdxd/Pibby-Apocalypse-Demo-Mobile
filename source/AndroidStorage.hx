@@ -11,6 +11,20 @@ import lime.system.JNI;
  */
 class AndroidStorage
 {
+	/** Startup breadcrumb: a line in Android/media/<package>/crash/startup.log (no-op outside Android). */
+	public static function log(message:String):Void
+	{
+		#if android
+		try
+		{
+			var f:Dynamic = JNI.createStaticMethod("com/pibby/storage/StoragePermissions", "log", "(Ljava/lang/String;)V");
+			if (f != null)
+				f(message);
+		}
+		catch (e:Dynamic) {}
+		#end
+	}
+
 	public static function init():Void
 	{
 		#if android

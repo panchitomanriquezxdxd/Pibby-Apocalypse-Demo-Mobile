@@ -103,14 +103,17 @@ class TitleState extends MusicBeatState
 		FlxG.android.preventDefaultKeys = [flixel.input.android.FlxAndroidKey.BACK];
 		#end
 
+		AndroidStorage.log('TitleState.create');
 		Paths.clearStoredMemory();
 		Paths.clearUnusedMemory();
+		AndroidStorage.log('TitleState: memory cleared');
 
 		#if LUA_ALLOWED
 		Paths.pushGlobalMods();
 		#end
 		// Just to load a mod on start up if ya got one. For mods that change the menu music and bg
 		WeekData.loadTheFirstEnabledMod();
+		AndroidStorage.log('TitleState: mods checked');
 
 		//trace(path, FileSystem.exists(path));
 
@@ -136,6 +139,7 @@ class TitleState extends MusicBeatState
 		FlxG.keys.preventDefaultKeys = [TAB];
 
 		PlayerSettings.init();
+		AndroidStorage.log('TitleState: PlayerSettings ready');
 
 		curWacky = FlxG.random.getObject(getIntroTextShit());
 
@@ -146,7 +150,9 @@ class TitleState extends MusicBeatState
 
 		FlxG.save.bind('funkin', 'ninjamuffin99');
 
+		AndroidStorage.log('TitleState: loading prefs');
 		ClientPrefs.loadPrefs();
+		AndroidStorage.log('TitleState: prefs loaded');
 
 		#if CHECK_FOR_UPDATES
 		if(ClientPrefs.checkForUpdates && !closedState) {
@@ -173,9 +179,11 @@ class TitleState extends MusicBeatState
 		#end
 
 		Highscore.load();
+		AndroidStorage.log('TitleState: highscores loaded');
 
 		// IGNORE THIS!!!
 		titleJSON = Json.parse(Paths.getTextFromFile('images/gfDanceTitle.json'));
+		AndroidStorage.log('TitleState: title json parsed');
 
 		#if TITLE_SCREEN_EASTER_EGG
 		if (FlxG.save.data.psychDevsEasterEgg == null) FlxG.save.data.psychDevsEasterEgg = ''; //Crash prevention
@@ -248,6 +256,7 @@ class TitleState extends MusicBeatState
 
 	function startIntro()
 	{
+		AndroidStorage.log('TitleState.startIntro');
 		if (!initialized)
 		{
 			/*var diamond:FlxGraphic = FlxGraphic.fromClass(GraphicTransTileDiamond);
