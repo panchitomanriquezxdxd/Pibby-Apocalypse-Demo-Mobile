@@ -98,3 +98,12 @@ Sin probar en un teléfono. Lo que más puede fallar:
 - **Shaders:** los de `RuntimeShaders.hx` usan sintaxis compatible con GLSL 1.00, pero los shaders de mods escritos para `#version 120` pueden necesitar ajustes.
 - La pantalla de remapeo de teclas no está adaptada al tacto.
 - **Cheats/`CheatingState`:** usa `Sys.exit`; en Android cierra la app.
+
+## Si el juego se cierra al abrir
+
+Desde esta versión el juego deja registros en `Android/media/<package>/crash/`:
+- `startup.log`: una línea por arranque (versión de Android y ABI). Si no existe, el proceso murió antes de llegar a Java/Haxe (fallo nativo).
+- `java_crash.txt`: excepciones de Java que cierran la app.
+- `PibbyApocalypse_<fecha>.txt`: errores de Haxe.
+
+Si no aparece nada, `adb logcat -b crash` justo al abrir muestra el fallo nativo.

@@ -9,6 +9,10 @@ import android.os.Environment;
 import android.util.Log;
 
 import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 import org.libsdl.app.SDL;
 
@@ -34,6 +38,8 @@ public class StoragePermissions
 				return;
 
 			createGameFolder(context);
+			installCrashLogger(context);
+			breadcrumb(context, "request() ok, SDK " + Build.VERSION.SDK_INT + ", ABI " + Build.SUPPORTED_ABIS[0]);
 
 			if (context instanceof Activity)
 				askForPermissions((Activity) context);
@@ -41,6 +47,56 @@ public class StoragePermissions
 		catch (Throwable t)
 		{
 			Log.e(TAG, "Could not set up the storage", t);
+		}
+	}
+
+	/** Writes a line to Android/media/<package>/crash/startup.log (used to find out why the game closes at launch). */
+	public static void breadcrumb(Context context, String line)
+	{
+		try
+		{
+			File dir = new File(Environment.getExternalStorageDirectory(), "Android/media/" + context.getPackageName() + "/crash");
+			dir.mkdirs();
+			PrintWriter w = new PrintWriter(new FileWriter(new File(dir, "startup.log"), true));
+			w.println(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) + "  " + line);
+			w.close();
+		}
+		catch (Throwable t)
+		{
+			Log.e(TAG, "breadcrumb failed", t);
+		}
+	}
+
+	/** Any Java exception that kills the app is written to crash/java_crash.txt before the process dies. */
+	private static void installCrashLogger(final Context context)
+	{
+		try
+		{
+			final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+			Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler()
+			{
+				@Override
+				public void uncaughtException(Thread thread, Throwable error)
+				{
+					try
+					{
+						File dir = new File(Environment.getExternalStorageDirectory(), "Android/media/" + context.getPackageName() + "/crash");
+						dir.mkdirs();
+						PrintWriter w = new PrintWriter(new FileWriter(new File(dir, "java_crash.txt"), true));
+						w.println("Thread: " + thread.getName());
+						error.printStackTrace(w);
+						w.println();
+						w.close();
+					}
+					catch (Throwable ignored) {}
+					if (previous != null)
+						previous.uncaughtException(thread, error);
+				}
+			});
+		}
+		catch (Throwable t)
+		{
+			Log.e(TAG, "Could not install the crash logger", t);
 		}
 	}
 
