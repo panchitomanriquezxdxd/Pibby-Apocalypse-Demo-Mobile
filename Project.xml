@@ -33,7 +33,12 @@
 	<window if="mobile" orientation="landscape" fullscreen="true" width="0" height="0" resizable="false"/>
 
 	<!--Android-specific (lime config)-->
-	<config:android target-sdk-version="34" minimum-sdk-version="21" install-location="auto" if="android" />
+	<config:android target-sdk-version="33" minimum-sdk-version="21" install-location="auto" if="android" />
+	<!-- arm64 only, like the reference mobile repo (BrenninhoTools/Pibby-Apocalypse-Demo-Mobile): armv7 is not built -->
+	<architecture exclude="armv7" if="android" />
+	<!-- Mods + Lua on Android (external storage redirect, android_src/). Off for now while the base port is stabilised:
+	     set it to on (remove the comment markers around the define below) to bring them back -->
+	<!-- <define name="ANDROID_MODS" if="android" /> -->
 	<android permission="android.permission.READ_EXTERNAL_STORAGE" if="android" />
 	<android permission="android.permission.WRITE_EXTERNAL_STORAGE" if="android" />
 	<!-- No "All files access" (MANAGE_EXTERNAL_STORAGE) on purpose: Android 11+ kills the app every time the player grants it,
@@ -54,11 +59,11 @@
 
 	<classpath name="source" />
 	<!-- Android-only overrides of sys.FileSystem / sys.io.File (redirect relative paths to external storage) -->
-	<classpath name="android_src" if="android" />
+	<classpath name="android_src" if="ANDROID_MODS" />
 	
 	<!-- PSYCH ENGINE CUSTOMIZATION -->
-	<define name="MODS_ALLOWED" if="desktop || android" />
-	<define name="LUA_ALLOWED" if="desktop || android" />
+	<define name="MODS_ALLOWED" if="desktop || ANDROID_MODS" />
+	<define name="LUA_ALLOWED" if="desktop || ANDROID_MODS" />
 	<define name="VIDEOS_ALLOWED" if="web || windows" unless="32bits"/>
 	<define name="PSYCH_WATERMARKS"/> <!-- DELETE THIS TO REMOVE WATERMARKS/DEV NAMES ON TITLE SCREEN -->
 	<define name="CRASH_HANDLER" if="desktop release" />
@@ -176,8 +181,8 @@
 	<haxedef name="NAPE_RELEASE_BUILD" unless="debug" />
 	
 	<!--Used for Izzy Engine's crash handler-->
-	<haxedef name="HXCPP_CHECK_POINTER" if="CRASH_HANDLER" />
-	<haxedef name="HXCPP_STACK_LINE" if="CRASH_HANDLER" />
+	<haxedef name="HXCPP_CHECK_POINTER" if="CRASH_HANDLER || mobile" />
+	<haxedef name="HXCPP_STACK_LINE" if="CRASH_HANDLER || mobile" />
 
 	<!-- _________________________________ Custom _______________________________ -->
 
