@@ -461,10 +461,11 @@ class Paths
 		#if sys
 		if (FileSystem.exists(asset))
 			return File.getContent(asset);
-		#else
+		#end
+
+		// on Android (no mods) the file only exists inside the APK
 		if (Assets.exists(asset))
 			return Assets.getText(asset);
-		#end
 
 		return null;
 	}
