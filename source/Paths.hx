@@ -450,6 +450,18 @@ class Paths
         return null;
     }
 
+	// without mods (Android for now) these still have to exist: the shader / Lua code that calls them is always compiled
+	#if !MODS_ALLOWED
+	inline static public function mods(key:String = '')
+		return 'mods/' + key;
+
+	static public function modFolders(key:String)
+		return 'mods/' + key;
+
+	static public function getGlobalMods():Array<String>
+		return [];
+	#end
+
 	inline static public function modsShaderFragment(key:String, ?library:String)
 		return modFolders('shaders/' + key + '.frag');
 
